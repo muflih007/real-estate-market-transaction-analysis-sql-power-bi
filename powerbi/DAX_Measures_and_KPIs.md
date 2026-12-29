@@ -60,34 +60,4 @@ The dashboard's “Moderate” and “Severe” affordability labels use project
 | Avg Price Per SqFt | `DIVIDE(SUM(Listing_Price), SUM(Size_SqFt), 0)` | The current version divides sums from different non-missing populations. Use the same complete-case rows for numerator and denominator. |
 | Gross Rental Yield % | `DIVIDE([Avg Property Rental] * 12, [Avg Listing Price], 0)` | Ratio of average annual asking rent to average asking price. It is not a net or realized yield and does not account for vacancy, costs or financing. |
 
-### Recommended complete-case price per square foot
 
-```DAX
-Avg Price Per SqFt (Complete Cases) =
-VAR ValidProperties =
-    FILTER (
-        properties_transactions,
-        NOT ISBLANK ( properties_transactions[Listing_Price] )
-            && NOT ISBLANK ( properties_transactions[Size_SqFt] )
-            && properties_transactions[Size_SqFt] > 0
-    )
-RETURN
-    DIVIDE (
-        SUMX ( ValidProperties, properties_transactions[Listing_Price] ),
-        SUMX ( ValidProperties, properties_transactions[Size_SqFt] ),
-        0
-    )
-```
-
-This produces a weighted portfolio-level asking-price-per-square-foot ratio using only properties with both values present. It should still be labelled as an asking-price metric.
-
-## Before publishing the PBIX
-
-1. Reconcile the 19,246 PBIX count with the 20,000-row source.
-2. Confirm how missing Type, Listing_Price and Size_SqFt values were handled.
-3. Rename Sold Rate % to Sold Status Share %.
-4. Rename Median Household Income to Average of Income-Bracket Median Values.
-5. Correct Avg Price Per SqFt to use the same complete-case property population.
-6. Keep Total New Construction at City-Year grain.
-7. Treat agent closure measures as agent-level reported counters only.
-8. Clearly distinguish market home-price indicators from property asking prices and realized sale prices.
