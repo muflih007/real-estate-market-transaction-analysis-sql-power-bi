@@ -134,16 +134,36 @@ GROUP BY Year
 ORDER BY Year;
 ```
 
-### Property portfolio status mix
+### Which buyer segments are most active in the real estate market, and how do their preferences change over time?
 
-```sql
-SELECT
-    Status,
-    COUNT(*) AS Property_Count,
-    ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM final_properties_transactions), 2) AS Portfolio_Share_Pct
-FROM final_properties_transactions
-GROUP BY Status
-ORDER BY Property_Count DESC;
+```with combined_segments as (
+select 
+Year , 
+'Investor' as Buyer_Type , 
+round(sum(Investor_Activity_Score),2) as Total_Activity , 
+round(avg(Avg_Home_Price),2) as Average_Purchase_Price 
+from final_market_trends
+group by year 
+
+union all 
+
+select
+year , 
+'first Time Buyer ' as Buyer_Type, 
+round(sum(Housing_Demand_Index),2) as Total_Activty , 
+round(avg(Avg_Home_Price),2) as Average_Purchase_Price
+from final_market_trends
+group by Year 
+) 
+select 
+year , Buyer_Type , 
+Total_Activity , Average_Purchase_Price , 
+concat(
+round(
+((Total_Activity - lag(Total_Activity) over(partition by Buyer_Type order by Year ))
+/ lag(Total_Activity) over(partition by Buyer_Type order by Year ) *100 ),2),'%') as YoY_Change
+from combined_segments
+order by year,Buyer_Type  ;
 ```
 
 ## SQL analysis
