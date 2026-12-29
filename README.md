@@ -488,19 +488,6 @@ real-estate-market-transaction-analysis-sql-power-bi/
 
 Only the three supplied datasets are listed. No separate cleaned dataset has been supplied, so the repository should not contain an invented `Cleaned/` folder or files. The SQL script should be corrected and split into stage files only if the final versions can be tested and documented.
 
-## Limitations and future improvements
-
-- The properties dataset has no transaction date. Year-wise property transaction analysis cannot be performed from it.
-- `Listing_Price` is an asking-price field, not a confirmed sale price. `Status` is a current status label, not a dated transaction event.
-- There are no buyer/client-level records, so buyer preferences and first-time-buyer behaviour cannot be directly measured.
-- The agent dataset has no relationship key to properties or deals, so agent results cannot be attributed to property outcomes.
-- Affordability fields are repeated across cities and are shared by Year and Income_Bracket; they should not be interpreted as city-specific affordability measures.
-- The market dataset has only five annual points. Interest-rate comparisons are descriptive and cannot establish a causal effect or support a reliable forecast.
-- The SQL/PBI property count and missing-value results must be reconciled with the 20,000-row raw CSV before publication.
-- The current outlier update, missing-value imputation and duplicate-delete logic need correction and validation.
-- The DAX price-per-square-foot and income-card labels need revision before their values are treated as final.
-
-Future data additions should include dated listings and transactions, realized prices, deal IDs, buyer segments, agent-to-deal links, property condition, financing information and a documented data dictionary for every indicator.
 
 ## How to access the project
 
