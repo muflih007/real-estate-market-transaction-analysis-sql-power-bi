@@ -115,23 +115,23 @@ order by  Year ,
 city;
 ```
 
-### Annual new-construction indicator
+### Compare average home prices  at different interest rate levels to understand pricing sensitivity.
 
-```sql
-WITH city_year AS (
-    SELECT
-        City,
-        Year,
-        MAX(New_Construction_Count) AS New_Construction_Count
-    FROM final_market_trends
-    GROUP BY City, Year
-)
-SELECT
-    Year,
-    SUM(New_Construction_Count) AS Total_New_Construction
-FROM city_year
-GROUP BY Year
-ORDER BY Year;
+```with Intrst_Rate_Summary  as (
+select 
+Interest_Rate , 
+avg(Avg_Home_Price) as Avg_listing_Price 
+from final_market_trends 
+group by Interest_Rate 
+) 
+select Interest_Rate , 
+ Avg_listing_Price  ,
+ concat(
+ round(
+ ((Avg_listing_Price - lag(Avg_listing_Price ) over(order by Interest_Rate) ) 
+ / lag(Avg_listing_Price ) over(order by Interest_Rate) * 100 ),2),'%') as percentage_Change 
+ from Intrst_Rate_Summary 
+ order by Interest_Rate ;
 ```
 
 ### Which buyer segments are most active in the real estate market, and how do their preferences change over time?
