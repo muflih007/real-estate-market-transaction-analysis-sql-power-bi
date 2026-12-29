@@ -97,23 +97,22 @@ The current README therefore reports the raw data quality and does not claim tha
 
 The following examples show how to preserve the City-Year grain in the supplied Market Trends table. They are safe analytical SELECT patterns; they do not modify source data.
 
-### Annual average home-price indicator
+###  Year-over-Year price fluctuations and current prices per city?
 
-```sql
-WITH city_year AS (
-    SELECT
-        City,
-        Year,
-        MAX(Avg_Home_Price) AS Avg_Home_Price
-    FROM final_market_trends
-    GROUP BY City, Year
-)
-SELECT
-    Year,
-    ROUND(AVG(Avg_Home_Price), 2) AS Avg_Home_Price
-FROM city_year
-GROUP BY Year
-ORDER BY Year;
+```with City_Yearly_Trends as (
+select Year , 
+city , sum(Avg_Home_Price) as current_price,
+lag( sum(Avg_Home_Price) ) over(partition by  city  order by year) as Previous_Year_price
+from final_market_trends
+group by  Year , 
+city)
+
+select year , city , current_price,
+concat(round((current_price - previous_year_price) / previous_year_price * 100 ,2),'%')as Price_Change_Percentage
+from City_Yearly_Trends
+where Previous_Year_price is not null 
+order by  Year , 
+city;
 ```
 
 ### Annual new-construction indicator
